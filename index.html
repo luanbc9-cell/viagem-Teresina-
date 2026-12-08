@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Viagem SBC ⇄ Teresina</title>
+<meta name="description" content="App de controle de viagem de carro entre São Bernardo do Campo e Teresina (PI). Registra km por dia, abastecimentos com consumo real em km/l, gastos por categoria, orçamento e acerto de contas.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" id="meta-theme" content="#1e3a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Viagem PI">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--tx:#0f172a;--mut:#64748b;--ac:#1e3a5f;--ac2:#2b6cb0;--ok:#2f855a;--bad:#c53030;--bd:#e2e8f0;--inp:#f8fafc;--hl:#fff9db;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#131c2e;--tx:#e8eef7;--mut:#94a3b8;--ac:#7fb0ea;--ac2:#4a90e2;--ok:#68d391;--bad:#fc8181;--bd:#243049;--inp:#0f1727;--hl:#2a2a14;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1220;--card:#131c2e;--tx:#e8eef7;--mut:#94a3b8;--ac:#7fb0ea;--ac2:#4a90e2;--ok:#68d391;--bad:#fc8181;--bd:#243049;--inp:#0f1727;--hl:#2a2a14;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:560px;margin:auto;padding:12px 12px 96px}
+h1{font-size:18px;margin:4px 0 2px}h2{font-size:14px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:10px 0}
+.big{font-size:26px;font-weight:700;color:var(--ac)}.sm{font-size:12px;color:var(--mut)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ac2)}.bar i.over{background:var(--bad)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+button{font:inherit;border:0;border-radius:12px;padding:12px 14px;background:var(--ac);color:var(--card);font-weight:600;cursor:pointer}
+button.sec{background:var(--inp);color:var(--tx);border:1px solid var(--bd)}button.x{background:none;color:var(--mut);padding:4px 8px;font-size:12px}button.x.arm{color:var(--bad);font-weight:700}
+button.ico{background:var(--inp);color:var(--tx);border:1px solid var(--bd);padding:4px 8px;border-radius:20px;font-size:13px;line-height:1.2}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.quick button{padding:14px 6px;font-size:13px}
+.item{padding:10px 0;border-top:1px solid var(--bd)}.item:first-child{border-top:0}
+.chip{font-size:11px;padding:3px 8px;border-radius:20px;background:var(--inp);border:1px solid var(--bd);color:var(--mut);white-space:nowrap}
+.tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:10px;background:var(--inp);border:1px solid var(--bd);color:var(--mut);margin-left:4px;vertical-align:middle}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;background:none;color:var(--mut);padding:6px 1px;font-size:10px;font-weight:600}nav button.on{color:var(--ac)}nav span{display:block;font-size:20px}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:9}
+#sheet.on{display:flex}.pane{background:var(--card);width:100%;max-width:560px;margin:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
+input,select{width:100%;font:inherit;padding:11px;border-radius:10px;border:1px solid var(--bd);background:var(--inp);color:var(--tx)}
+input[type=checkbox]{width:22px;height:22px;flex:0 0 auto}.chk{display:flex;align-items:center;gap:10px;margin-top:12px}
+.parts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.parts label{display:flex;align-items:center;gap:6px;margin:0;padding:6px 10px;border-radius:20px;border:1px solid var(--bd);background:var(--inp);color:var(--tx);font-size:13px;cursor:pointer}.parts input{width:16px;height:16px;margin:0}
+.flt{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.flt select{flex:1;min-width:110px;padding:7px 8px;font-size:12px;border-radius:8px}
+details summary{cursor:pointer;font-weight:600}.hl{background:var(--hl)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:13px;display:none;z-index:20;max-width:90%;text-align:center}
+.scroll{overflow-x:auto}.hr{border:0;border-top:1px solid var(--bd);margin:12px 0}
+</style></head>
+<body><div id="app"></div><nav id="nav"></nav><div id="sheet"></div><div id="toast"></div>
+<input id="impFile" type="file" accept="application/json,.json" style="display:none">
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+import {
+  initializeFirestore, getFirestore,
+  persistentLocalCache, persistentMultipleTabManager,
+  collection, doc, onSnapshot, setDoc, deleteDoc
+} from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+// Cole aqui as credenciais do seu app Web no Firebase Console
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyB_B7NOCcBtojMznsqd-kRKej90a1XIbUE",
+  authDomain: "viagem-teresina.firebaseapp.com",
+  projectId: "viagem-teresina",
+  storageBucket: "viagem-teresina.firebasestorage.app",
+  messagingSenderId: "644034592242",
+  appId: "1:644034592242:web:75cdfa6cdba019647fff6b"
+};
+
+const ETAPAS=[['Ida - Dia 1',934],['Ida - Dia 2',935],['Ida - Dia 3',842],['Teresina (Local)',0],['Volta - Dia 1',842],['Volta - Dia 2',935],['Volta - Dia 3',934]];
+const CATS=['Alimentação','Hotel','Pedágio','Manutenção','Outros'],PAGS=['Pix','Cartão Crédito','Cartão Débito','Dinheiro','Tag'];
+const BCATS=['Combustível',...CATS];
+const DEF={km0:0,tank:52,names:['Luan','Luana','João'],bud:{'Combustível':2625,'Alimentação':2000,'Hotel':1120,'Pedágio':378,'Manutenção':600,'Outros':0}};
+
+// Código opcional da viagem (URL ?viagem=CODIGO ou salvo no aparelho)
+const cleanCode=s=>String(s||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,32);
+function resolveTripCode(){
+  try{
+    const q=new URLSearchParams(location.search).get('viagem');
+    if(q!==null){const c=cleanCode(q);localStorage.setItem('vg_trip',c);return c}
+    return cleanCode(localStorage.getItem('vg_trip')||'');
+  }catch(e){return ''}
+}
+
+const S={
+  cfg:JSON.parse(JSON.stringify(DEF)),items:[],tab:'home',mode:'conectando',pend:false,arm:null,loaded:false,
+  tripCode:resolveTripCode(),theme:'auto',
+  flt:{kmMot:'',fuelComb:'',fuelPag:'',expCat:'',expEt:'',expPag:''}
+};
+let db=null,FORM=null,unsubs=[],fuelEd=[];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(n,d=0)=>(+n||0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const R=n=>'R$ '+nf(n,2),K=n=>nf(n)+' km';
+const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?NaN:x};
+const bar=(p,over)=>`<div class="bar"><i class="${over?'over':''}" style="width:${Math.max(0,Math.min(100,p*100))}%"></i></div>`;
+const mergeCfg=d=>({...DEF,...d,bud:{...DEF.bud,...(d.bud||{})},names:(d.names&&d.names.length>=1)?d.names:DEF.names});
+const combGroup=c=>{const s=String(c||'');return s.startsWith('Gasolina')?'Gasolina':s.startsWith('Etanol')?'Etanol':'Misto'};
+const pad2=n=>String(n).padStart(2,'0');
+function fmtDt(ts){
+  if(!ts)return '';
+  const d=new Date(ts);
+  if(isNaN(d.getTime()))return '';
+  return `${pad2(d.getDate())}/${pad2(d.getMonth()+1)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+function toLocalInput(ts){
+  const d=new Date(ts||Date.now());
+  return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+function fromLocalInput(v){
+  if(!v)return Date.now();
+  const t=new Date(v).getTime();
+  return isNaN(t)?Date.now():t;
+}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
+
+// Tema Claro / Escuro / Auto
+function applyTheme(t,notify){
+  S.theme=t;
+  try{localStorage.setItem('vg_theme',t)}catch(e){}
+  const root=document.documentElement;
+  if(t==='auto')root.removeAttribute('data-theme');
+  else root.setAttribute('data-theme',t);
+  const dark=t==='dark'||(t==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches);
+  const m=$('#meta-theme');if(m)m.setAttribute('content',dark?'#0b1220':'#1e3a5f');
+  if(notify)toast({auto:'Tema: Automático',light:'Tema: Claro',dark:'Tema: Escuro'}[t]);
+}
+function cycleTheme(){const order=['auto','light','dark'];applyTheme(order[(order.indexOf(S.theme)+1)%3],true);render()}
+try{applyTheme(localStorage.getItem('vg_theme')||'auto',false)}catch(e){}
+
+// Caminhos Firestore (compatível com entries e cfg/main quando tripCode está vazio)
+const entriesCol=()=>S.tripCode?collection(db,'trips',S.tripCode,'entries'):collection(db,'entries');
+const entryDoc=id=>S.tripCode?doc(db,'trips',S.tripCode,'entries',id):doc(db,'entries',id);
+const cfgDoc=()=>S.tripCode?doc(db,'trips',S.tripCode,'cfg','main'):doc(db,'cfg','main');
+const lsKey=k=>S.tripCode?`${k}_${S.tripCode}`:k;
+
+function saveLocal(){try{localStorage.setItem(lsKey('vg_items'),JSON.stringify(S.items));localStorage.setItem(lsKey('vg_cfg'),JSON.stringify(S.cfg))}catch(e){}}
+function loadLocal(){
+  S.items=[];S.cfg=JSON.parse(JSON.stringify(DEF));
+  try{const i=localStorage.getItem(lsKey('vg_items')),c=localStorage.getItem(lsKey('vg_cfg'));if(i)S.items=JSON.parse(i);if(c)S.cfg=mergeCfg(JSON.parse(c))}catch(e){}
+}
+
+function subscribeFirestore(){
+  unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];
+  S.loaded=false;S.mode='conectando';loadLocal();render();
+  const t=setTimeout(()=>{if(!S.loaded){loadLocal();S.mode='offline';render()}},10000);
+  unsubs.push(onSnapshot(entriesCol(),{includeMetadataChanges:true},s=>{
+    S.items=s.docs.map(d=>({id:d.id,...d.data()}));S.loaded=true;clearTimeout(t);
+    const md=s.metadata||{};S.mode=(!navigator.onLine||md.fromCache)?'offline':'ok';S.pend=!!md.hasPendingWrites;saveLocal();render()
+  },()=>{S.mode='offline';render()}));
+  unsubs.push(onSnapshot(cfgDoc(),d=>{if(d.exists()){S.cfg=mergeCfg(d.data());saveLocal();render()}},()=>{}));
+}
+
+async function init(){
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
+  render();
+  if(!FIREBASE_CONFIG.apiKey||FIREBASE_CONFIG.apiKey==='COLE_AQUI'){loadLocal();S.mode='local';render();return}
+  try{
+    const app=initializeApp(FIREBASE_CONFIG);
+    try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}
+    catch(e){db=getFirestore(app)}
+  }catch(e){db=null}
+  if(!db){loadLocal();S.mode='local';render();return}
+  window.addEventListener('offline',()=>{S.mode='offline';render()});
+  window.addEventListener('online',()=>{if(S.loaded&&!S.pend){S.mode='ok';render()}});
+  subscribeFirestore();
+}
+async function put(o,q,rid){
+  const id=rid||('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));o.ts=o.ts||Date.now();
+  if(!db){S.items=S.items.filter(x=>x.id!==id);S.items.push({id,...o});saveLocal();if(!q){closeSheet();toast('Salvo ✓')}render();return}
+  const tracked=setDoc(entryDoc(id),o).then(()=>'ok',e=>{toast(e&&e.code==='permission-denied'?'Sem permissão para editar. Verifique as regras do Firestore.':'Não consegui salvar. Tente de novo.');return'err'});
+  if(!navigator.onLine||S.mode==='offline'){if(!q){closeSheet();toast('Salvo offline ✓')}render();return}
+  const res=await Promise.race([tracked,new Promise(r=>setTimeout(()=>r('slow'),1500))]);
+  if(res==='err')return;
+  if(!q){closeSheet();toast(res==='ok'?'Salvo ✓':'Salvo no aparelho (sincronizando…) ✓')}render()
+}
+async function del(id){
+  if(!db){S.items=S.items.filter(x=>x.id!==id);saveLocal();render();return}
+  const tracked=deleteDoc(entryDoc(id)).then(()=>'ok',()=>{toast('Não consegui excluir.');return'err'});
+  if(!navigator.onLine||S.mode==='offline'){render();return}
+  await Promise.race([tracked,new Promise(r=>setTimeout(()=>r('slow'),1500))]);
+  render()
+}
+async function saveCfg(){
+  const newCode=cleanCode($('#s_code')?$('#s_code').value:'');
+  const codeChanged=newCode!==S.tripCode;
+  if(codeChanged){
+    S.tripCode=newCode;
+    try{localStorage.setItem('vg_trip',newCode)}catch(e){}
+    if(db){subscribeFirestore();toast(newCode?`Conectado ao código "${newCode}" ✓`:'Usando banco padrão ✓');return}
+    loadLocal();render();toast(newCode?`Código "${newCode}" ativado (local)`:'Modo padrão ativado');return
+  }
+  const c={km0:num($('#s_km0').value)||0,tank:num($('#s_tank').value)||52,names:[0,1,2].map(i=>$('#s_n'+i).value.trim()||DEF.names[i]),bud:{}};
+  BCATS.forEach((k,i)=>c.bud[k]=num($('#s_b'+i).value)||0);
+  if(!db){S.cfg=mergeCfg(c);saveLocal();render();toast('Ajustes salvos ✓');return}
+  const tracked=setDoc(cfgDoc(),c).then(()=>'ok',()=>{toast('Não consegui salvar os ajustes.');return'err'});
+  S.cfg=mergeCfg(c);saveLocal();
+  if(!navigator.onLine||S.mode==='offline'){render();toast('Ajustes salvos offline ✓');return}
+  const res=await Promise.race([tracked,new Promise(r=>setTimeout(()=>r('slow'),1500))]);
+  if(res==='err')return;
+  render();toast(res==='ok'?'Ajustes salvos ✓':'Ajustes salvos no aparelho (sincronizando…) ✓')
+}
+
+// Helpers de rateio
+function itemParts(x,names){
+  if(x.dividir===false)return [];
+  if(Array.isArray(x.part)){
+    const valid=x.part.filter(p=>names.includes(p));
+    return valid.length?valid:[];
+  }
+  return [...names]; // retrocompatível com registros antigos
+}
+function splitTag(x,names){
+  const p=itemParts(x,names);
+  if(!p.length)return '<span class="tag">individual</span>';
+  if(p.length<names.length)return `<span class="tag">÷ ${esc(p.join(', '))}</span>`;
+  return '';
+}
+
+function calc(){
+  const it=S.items,c=S.cfg,names=c.names;
+  const fuel=it.filter(x=>x.t==='fuel').sort((a,b)=>a.odo-b.odo||a.ts-b.ts),days=it.filter(x=>x.t==='day'),exps=it.filter(x=>x.t==='exp');
+  // Consumo real: atribui o ciclo ao combustível do tanque ANTERIOR (que foi efetivamente queimado)
+  let lastOdo=null,lastComb=null,lastPrice=0,al=0,ac=0,mixed=false;const cyc=[];
+  for(const f of fuel){
+    if(lastOdo===null){
+      if(f.cheio){lastOdo=f.odo;lastComb=f.comb;lastPrice=f.preco;al=0;ac=0;mixed=false}
+      continue;
+    }
+    if(f.cheio){
+      const totalLit=al+f.litros;
+      // Custo do combustível queimado: parciais ao preço delas + reposição final ao preço do tanque queimado
+      const totalCost=ac+(f.litros*(lastPrice||f.preco));
+      if(f.odo>lastOdo&&totalLit>0){
+        const grp=mixed?'Misto':combGroup(lastComb);
+        cyc.push({km:f.odo-lastOdo,lit:totalLit,cost:totalCost,comb:grp});
+      }
+      lastOdo=f.odo;lastComb=f.comb;lastPrice=f.preco;al=0;ac=0;mixed=false;
+    }else{
+      al+=f.litros;ac+=f.litros*f.preco;
+      if(combGroup(f.comb)!==combGroup(lastComb))mixed=true;
+    }
+  }
+  const agg=a=>{const km=a.reduce((s,x)=>s+x.km,0),l=a.reduce((s,x)=>s+x.lit,0),$$=a.reduce((s,x)=>s+x.cost,0);return{km,l,kml:l?km/l:0,ckm:km?$$/km:0,n:a.length}};
+  const by=k=>agg(cyc.filter(x=>String(x.comb).startsWith(k))),all=agg(cyc);
+  const spent={'Combustível':fuel.reduce((s,f)=>s+f.litros*f.preco,0)};
+  CATS.forEach(k=>spent[k]=exps.filter(x=>x.cat===k).reduce((s,x)=>s+x.valor,0));
+  const mnt=it.filter(x=>x.t==='maint'),mv=x=>(+x.pecas||0)+(+x.mo||0);spent['Manutenção']+=mnt.reduce((s,x)=>s+mv(x),0);
+  const total=Object.values(spent).reduce((a,b)=>a+b,0),bt=Object.values(c.bud).reduce((a,b)=>a+(+b||0),0);
+  const dk=d=>Math.max(d.fim-d.ini,0),kmDone=days.reduce((s,d)=>s+dk(d),0),plan=ETAPAS.reduce((s,e)=>s+e[1],0);
+
+  const paid={},paidShared={},owed={},drv={};
+  names.forEach(n=>{paid[n]=0;paidShared[n]=0;owed[n]=0;drv[n]=0});
+  let totalShared=0,totalIndiv=0;
+  const addCost=(x,val)=>{
+    if(!(val>0))return;
+    if(x.pagou)paid[x.pagou]=(paid[x.pagou]||0)+val;
+    const p=itemParts(x,names);
+    if(p.length){
+      totalShared+=val;
+      if(x.pagou)paidShared[x.pagou]=(paidShared[x.pagou]||0)+val;
+      const q=val/p.length;
+      p.forEach(n=>owed[n]=(owed[n]||0)+q);
+    }else{
+      totalIndiv+=val;
+    }
+  };
+  fuel.forEach(f=>addCost(f,f.litros*f.preco));
+  exps.forEach(x=>addCost(x,x.valor));
+  mnt.forEach(x=>addCost(x,mv(x)));
+  days.forEach(d=>drv[d.motorista]=(drv[d.motorista]||0)+dk(d));
+
+  // Odômetro atual considera km0, fechamentos de dia E abastecimentos
+  const curDay=Math.max(+c.km0||0,...days.map(d=>d.fim));
+  const cur=Math.max(curDay,...fuel.map(f=>f.odo));
+  return{fuel,days,exps,mnt,cyc,by,all,spent,total,totalShared,totalIndiv,bt,kmDone,plan,paid,paidShared,owed,drv,cur,curDay,dk};
+}
+
+const TABS=[['home','🏠','Início'],['km','🛣️','Km'],['fuel','⛽','Combust.'],['exp','💳','Gastos'],['mnt','🔧','Manut.'],['gra','📊','Gráficos'],['acc','🤝','Acerto']];
+function chip(){const t={ok:'● Sincronizado',offline:'● Offline',local:'● Local',conectando:'● Conectando…'}[S.mode];return `<span class="chip">${t}${S.pend&&S.mode!=='local'?' • enviando…':''}</span>`}
+function themeBtn(){const ico={auto:'🌓',light:'☀️',dark:'🌙'}[S.theme];return `<button class="ico" data-a="theme" title="Alternar tema">${ico}</button>`}
+function head(t){return `<div class="row"><h1>${t}</h1><span class="row" style="gap:6px">${chip()}${themeBtn()}</span></div>`}
+function delBtn(id){return `<span><button class="x" data-a="edit" data-id="${esc(id)}">Editar</button><button class="x ${S.arm===id?'arm':''}" data-a="del" data-id="${esc(id)}">${S.arm===id?'Toque de novo':'Excluir'}</button></span>`}
+
+function home(m){
+  const c=S.cfg,np=c.names.length||3,rem=Math.max(m.plan-m.kmDone,0),saldo=m.bt-m.total,g=m.by('Gasolina'),e=m.by('Etanol');
+  let diag='Aguardando ciclos de tanque cheio com cada combustível.';
+  if(g.ckm>0&&e.ckm>0)diag=g.ckm<e.ckm?'Gasolina está mais econômica por km':e.ckm<g.ckm?'Etanol está mais econômico por km':'Empate no custo por km';
+  const aut=m.all.kml?c.tank*m.all.kml:0,lit=m.all.kml?rem/m.all.kml:0,proj=m.all.ckm?m.spent['Combustível']+m.all.ckm*rem:0,fb=c.bud['Combustível'];
+  return head('Viagem SBC ⇄ Teresina')+
+  `<div class="card"><h2>Percurso</h2><div class="row"><div><div class="big">${K(m.kmDone)}</div><div class="sm">rodados de ${K(m.plan)}</div></div><div style="text-align:right"><div class="big">${K(rem)}</div><div class="sm">restantes</div></div></div>${bar(m.plan?m.kmDone/m.plan:0)}<div class="sm">Odômetro atual: ${m.cur?K(m.cur):'informe o km inicial em Ajustes'}</div></div>
+  <div class="quick"><button data-a="new" data-v="fuel">⛽ Abastecer</button><button data-a="new" data-v="day">🛣️ Fechar dia</button><button data-a="new" data-v="exp">💳 Gasto</button></div>
+  <div class="card"><h2>Orçamento</h2><div class="row"><div><div class="big">${R(m.total)}</div><div class="sm">gasto de ${R(m.bt)} • ${nf(m.bt?m.total/m.bt*100:0)}% executado</div><div class="sm">Rateado (÷${np}): ${R(m.totalShared/np)}${m.totalIndiv?` • individual: ${R(m.totalIndiv)}`:''}</div></div><div style="text-align:right"><div class="big ${saldo<0?'bad':'ok'}">${R(saldo)}</div><div class="sm">${saldo<0?'acima do previsto':'saldo'}</div></div></div>${bar(m.bt?m.total/m.bt:0,saldo<0)}
+  ${BCATS.map(k=>{const b=+c.bud[k]||0,s=m.spent[k]||0;return `<div class="row sm"><span>${k}</span><span>${R(s)} / ${R(b)}</span></div>${bar(b?s/b:(s?1:0),s>b)}`}).join('')}</div>
+  <div class="card"><h2>Consumo real</h2><div class="g2"><div><div class="big">${g.kml?nf(g.kml,1):'—'}</div><div class="sm">km/l gasolina • ${g.ckm?R(g.ckm)+'/km':'sem ciclo'}</div></div><div><div class="big">${e.kml?nf(e.kml,1):'—'}</div><div class="sm">km/l etanol • ${e.ckm?R(e.ckm)+'/km':'sem ciclo'}</div></div></div><div class="sm" style="margin-top:8px">${diag}</div></div>
+  <div class="card"><h2>Projeção</h2>${m.all.kml?`<div class="row"><span>Autonomia com tanque cheio</span><b>${K(aut)}</b></div><div class="row"><span>Combustível que falta</span><b>${nf(lit,1)} L</b></div><div class="row"><span>Projeção final de combustível</span><b>${R(proj)}</b></div><div class="row"><span>Folga vs. orçado</span><b class="${fb-proj<0?'bad':'ok'}">${R(fb-proj)}</b></div>`:'<div class="sm">Aparece depois do primeiro ciclo entre dois tanques cheios.</div>'}</div>
+  <div style="margin:10px 0"><button class="sec" data-a="waHome" style="width:100%">📋 Copiar resumo p/ WhatsApp</button></div>
+  <details class="card"><summary>⚙️ Ajustes, código da viagem e backup</summary>
+  <label>Km do carro no dia da saída</label><input id="s_km0" inputmode="decimal" value="${esc(c.km0||'')}">
+  <label>Capacidade do tanque (L)</label><input id="s_tank" inputmode="decimal" value="${esc(c.tank)}">
+  <label>Viajantes</label><div class="g2">${c.names.map((n,i)=>`<input id="s_n${i}" value="${esc(n)}">`).join('')}</div>
+  <label>Orçamento por categoria (R$)</label><div class="g2">${BCATS.map((k,i)=>`<div><div class="sm">${k}</div><input id="s_b${i}" inputmode="decimal" value="${esc(c.bud[k])}"></div>`).join('')}</div>
+  <hr class="hr">
+  <label>Código da viagem (opcional — protege o banco)</label>
+  <input id="s_code" placeholder="ex: teresina2026 (vazio = padrão)" value="${esc(S.tripCode)}">
+  <div class="sm" style="margin-top:4px">Quem abrir o app com o mesmo código compartilha os mesmos dados.</div>
+  <div style="margin-top:12px" class="g2"><button data-a="cfg">Salvar ajustes</button><button class="sec" data-a="copyLink">🔗 Copiar link</button></div>
+  <hr class="hr">
+  <div class="sm" style="margin-bottom:8px"><b>Exportar e backup</b></div>
+  <div class="g3"><button class="sec" data-a="csv" style="font-size:12px;padding:10px 6px">📊 CSV</button><button class="sec" data-a="expJson" style="font-size:12px;padding:10px 6px">💾 Backup</button><button class="sec" data-a="impJson" style="font-size:12px;padding:10px 6px">📂 Restaurar</button></div>
+  </details>`;
+}
+function kmTab(m){
+  const mot=S.flt.kmMot;
+  const allDays=[...m.days].sort((a,b)=>b.ts-a.ts);
+  const list=mot?allDays.filter(d=>d.motorista===mot):allDays;
+  const fKm=list.reduce((s,d)=>s+m.dk(d),0);
+  return head('Km por dia')+`<button data-a="new" data-v="day" style="width:100%;margin:8px 0">+ Fechar o dia</button>
+  <div class="card"><h2>Etapas</h2>${ETAPAS.map(([n,meta])=>{const r=m.days.filter(d=>d.etapa===n).reduce((s,d)=>s+m.dk(d),0);return `<div class="row"><span>${n}</span><span class="sm">${K(r)} / ${K(meta)}</span></div>${bar(meta?r/meta:(r?1:0))}`}).join('')}</div>
+  <div class="card"><h2>Quem dirigiu</h2>${S.cfg.names.map(n=>`<div class="row"><span>${esc(n)}</span><b>${K(m.drv[n]||0)} <span class="sm">${m.kmDone?nf((m.drv[n]||0)/m.kmDone*100)+'%':'0%'}</span></b></div>`).join('')}</div>
+  <div class="card"><h2>Registros</h2>
+  <div class="flt"><select data-flt="kmMot"><option value="">Todos os motoristas</option>${S.cfg.names.map(n=>`<option value="${esc(n)}" ${mot===n?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
+  ${mot?`<div class="sm" style="margin-bottom:6px">Filtro: ${list.length} registro(s) • ${K(fKm)}</div>`:''}
+  ${list.length?list.map(d=>`<div class="item"><div class="row"><b>${esc(d.etapa)} • ${esc(d.motorista)}</b>${delBtn(d.id)}</div><div class="sm">${fmtDt(d.ts)?fmtDt(d.ts)+' • ':''}${nf(d.ini)} → ${nf(d.fim)} km (${K(m.dk(d))})${d.horas?' • '+nf(d.horas,1)+' h • '+nf(m.dk(d)/d.horas)+' km/h':''}${d.obs?' • '+esc(d.obs):''}</div></div>`).join(''):'<div class="sm">Nenhum dia registrado.</div>'}</div>`;
+}
+function fuelTab(m){
+  const fc=S.flt.fuelComb,fp=S.flt.fuelPag;
+  const allF=[...m.fuel].sort((a,b)=>b.ts-a.ts),a=m.all;
+  const list=allF.filter(f=>(!fc||combGroup(f.comb)===fc)&&(!fp||f.pagou===fp));
+  const fTot=list.reduce((s,f)=>s+f.litros*f.preco,0),fLit=list.reduce((s,f)=>s+f.litros,0);
+  return head('Combustível')+`<button data-a="new" data-v="fuel" style="width:100%;margin:8px 0">+ Abastecer</button>
+  <div class="card"><div class="g2"><div><div class="big">${a.kml?nf(a.kml,1):'—'}</div><div class="sm">km/l médio real</div></div><div><div class="big">${R(m.spent['Combustível'])}</div><div class="sm">gasto em combustível</div></div></div><div class="sm" style="margin-top:8px">${a.n} ciclo(s) entre tanques cheios. O consumo é atribuído ao combustível efetivamente queimado no trecho.</div></div>${fuelTable(m)}
+  <div class="card"><h2>Registros</h2>
+  <div class="flt">
+    <select data-flt="fuelComb"><option value="">Todos combustíveis</option>${['Gasolina','Etanol','Misto'].map(k=>`<option value="${k}" ${fc===k?'selected':''}>${k}</option>`).join('')}</select>
+    <select data-flt="fuelPag"><option value="">Quem pagou (todos)</option>${S.cfg.names.map(n=>`<option value="${esc(n)}" ${fp===n?'selected':''}>${esc(n)}</option>`).join('')}</select>
+  </div>
+  ${(fc||fp)?`<div class="sm" style="margin-bottom:6px">Filtro: ${list.length} parada(s) • ${nf(fLit,1)} L • ${R(fTot)}</div>`:''}
+  ${list.length?list.map(f=>`<div class="item"><div class="row"><b>${esc(f.local||f.etapa)} • ${esc(f.comb)}${splitTag(f,S.cfg.names)}</b>${delBtn(f.id)}</div><div class="sm">${fmtDt(f.ts)?fmtDt(f.ts)+' • ':''}${nf(f.litros,1)} L × ${R(f.preco)} = ${R(f.litros*f.preco)} • odôm. ${nf(f.odo)} • ${f.cheio?'tanque cheio':'parcial'} • ${esc(f.pagou)} (${esc(f.pag)})${f.obs?' • '+esc(f.obs):''}</div></div>`).join(''):'<div class="sm">O primeiro registro é o tanque cheio da saída (marco zero).</div>'}</div>`;
+}
+function fuelTable(m){
+  const rows=['Gasolina','Etanol','Misto'].map(k=>{const fs=m.fuel.filter(f=>combGroup(f.comb)===k),b=m.by(k);return `<tr><td>${k}</td><td>${nf(fs.reduce((s,f)=>s+f.litros,0),1)} L</td><td>${R(fs.reduce((s,f)=>s+f.litros*f.preco,0))}</td><td>${b.n}</td><td>${b.kml?nf(b.kml,1):'—'}</td><td>${b.ckm?R(b.ckm):'—'}</td></tr>`}).join('');
+  const ps=[...m.fuel].sort((a,b)=>a.ts-b.ts).map(f=>f.preco),mx=Math.max(...ps,1),mn=Math.min(...ps,mx);
+  const pts=ps.map((p,i)=>`${ps.length>1?i*300/(ps.length-1):150},${52-(mx>mn?(p-mn)/(mx-mn)*44:22)}`).join(' ');
+  return `<div class="card scroll"><h2>Por combustível</h2><table style="width:100%;font-size:12px;border-collapse:collapse"><tr class="sm"><td></td><td>Litros</td><td>Gasto</td><td>Ciclos</td><td>km/l</td><td>R$/km</td></tr>${rows}</table></div>${ps.length>1?`<div class="card"><h2>Preço por litro em cada parada</h2><svg viewBox="0 0 300 60" style="width:100%"><polyline fill="none" stroke="var(--ac2)" stroke-width="2" points="${pts}"/></svg><div class="sm">de ${R(mn)} a ${R(mx)}</div></div>`:''}`}
+const SEED=['Troca de óleo + filtro de óleo + anel do bujão (confirmar especificação no manual)','Filtro de ar do motor e filtro de cabine','Filtro de combustível','Alinhamento, balanceamento, rodízio e calibragem (incluindo estepe)','Revisão de freios (pastilhas, discos e fluido DOT 4)','Inspeção de arrefecimento (nível, bomba d’água e conectores)','Palhetas do para-brisa e teste da bateria 12V','Scan completo via OBD2'];
+async function seed(){for(const d of SEED){await put({t:'maint',desc:d,momento:'Pré-viagem',status:'Pendente',pecas:0,mo:0,prox:0,pagou:'',pag:'',obs:'',dividir:false,part:[]},true)}toast('Checklist carregado ✓')}
+async function tgl(id){const x=S.items.find(i=>i.id===id);if(!x)return;const {id:_,...r}=x;await put({...r,status:x.status==='Feito'?'Pendente':'Feito'},true,id)}
+function mntTab(m){
+  const l=[...m.mnt].sort((a,b)=>a.ts-b.ts),tot=l.reduce((s,x)=>s+(+x.pecas||0)+(+x.mo||0),0),done=l.filter(x=>x.status==='Feito').length;
+  return head('Manutenção')+`<div class="g2" style="margin:8px 0"><button data-a="new" data-v="maint">+ Item</button>${l.length?'':'<button class="sec" data-a="seed">Checklist pré-viagem</button>'}</div><div class="card"><div class="row"><span>${done} de ${l.length} feitos</span><b>${R(tot)} <span class="sm">/ ${R(S.cfg.bud['Manutenção'])}</span></b></div>${bar(l.length?done/l.length:0)}</div><div class="card">${l.length?l.map(x=>`<div class="item"><div class="row"><b>${esc(x.desc)}${((+x.pecas||0)+(+x.mo||0))?splitTag(x,S.cfg.names):''}</b><button class="x" data-a="tgl" data-id="${esc(x.id)}">${x.status==='Feito'?'✅ Feito':'⏳ Pendente'}</button></div><div class="sm">${fmtDt(x.ts)?fmtDt(x.ts)+' • ':''}${esc(x.momento||'')} • peças ${R(x.pecas||0)} • mão de obra ${R(x.mo||0)}${x.prox?' • próxima troca '+nf(x.prox)+' km':''}${x.pagou?' • '+esc(x.pagou)+' ('+esc(x.pag)+')':''}${x.obs?' • '+esc(x.obs):''}</div><div>${delBtn(x.id)}</div></div>`).join(''):'<div class="sm">Toque em “Checklist pré-viagem” para carregar os 8 itens da revisão.</div>'}</div>`}
+function hb(rows,fmt,two){
+  const mx=Math.max(...rows.map(r=>Math.max(r.a||0,r.b||0)),1e-9);
+  return rows.map(r=>`<div style="margin:8px 0"><div class="row sm"><span>${esc(r.l)}</span><span>${two?fmt(r.b||0)+' / '+fmt(r.a||0):fmt(r.a||0)}</span></div>${two?`<div class="bar" style="margin:3px 0"><i style="width:${(r.a||0)/mx*100}%;background:var(--mut);opacity:.45"></i></div><div class="bar" style="margin:3px 0"><i class="${r.bad?'over':''}" style="width:${(r.b||0)/mx*100}%"></i></div>`:`<div class="bar"><i style="width:${(r.a||0)/mx*100}%"></i></div>`}</div>`).join('')}
+function graTab(m){
+  const c=S.cfg,card=(t,b)=>`<div class="card"><h2>${t}</h2>${b}</div>`;
+  const pg={};PAGS.forEach(p=>pg[p]=0);m.fuel.forEach(f=>pg[f.pag]=(pg[f.pag]||0)+f.litros*f.preco);m.exps.forEach(x=>pg[x.pag]=(pg[x.pag]||0)+x.valor);m.mnt.forEach(x=>{const v=(+x.pecas||0)+(+x.mo||0);if(v&&x.pag)pg[x.pag]=(pg[x.pag]||0)+v});
+  const fs=[...m.fuel].sort((a,b)=>a.ts-b.ts),ps=fs.map(f=>f.preco),mx=Math.max(...ps,1),mn=Math.min(...ps,mx),W=300,H=110;
+  const xy=ps.map((p,i)=>[ps.length>1?10+i*(W-20)/(ps.length-1):W/2,H-18-(mx>mn?(p-mn)/(mx-mn)*(H-40):(H-40)/2)]);
+  const line=ps.length>1?`<svg viewBox="0 0 ${W} ${H}" style="width:100%"><polyline fill="none" stroke="var(--ac2)" stroke-width="2" points="${xy.map(p=>p.join(',')).join(' ')}"/>${xy.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="var(--ac2)"/><text x="${p[0]}" y="${p[1]-7}" font-size="8" text-anchor="middle" fill="var(--mut)">${nf(ps[i],2)}</text>`).join('')}</svg><div class="sm">${fs.map((f,i)=>(i+1)+'='+esc(f.local||'parada')).join(' • ')}</div>`:'<div class="sm">Aparece a partir do segundo abastecimento.</div>';
+  return head('Gráficos')+`<div class="sm">Cinza = meta/orçado • azul = realizado (vermelho = acima do orçado)</div>`+
+   card('1. Km por dia (meta vs. realizado)',hb(ETAPAS.map(([n,meta])=>({l:n,a:meta,b:m.days.filter(d=>d.etapa===n).reduce((s,d)=>s+m.dk(d),0)})),K,1))+
+   card('2. Quem dirigiu mais',hb(c.names.map(n=>({l:n,a:m.drv[n]||0})),K))+
+   card('3. Consumo real (km/l)',hb(['Gasolina','Etanol','Misto'].map(k=>({l:k,a:m.by(k).kml})),n=>n?nf(n,1)+' km/l':'—'))+
+   card('4. Preço do litro por parada',line)+
+   card('5. Orçado vs. realizado',hb(BCATS.map(k=>({l:k,a:+c.bud[k]||0,b:m.spent[k]||0,bad:(m.spent[k]||0)>(+c.bud[k]||0)})),R,1))+
+   card('6. Como pagamos',hb(PAGS.map(p=>({l:p,a:pg[p]||0})),R))+
+   card('7. Quem pagou',hb(c.names.map(n=>({l:n,a:m.paid[n]||0})),R))}
+function expTab(m){
+  const ec=S.flt.expCat,ee=S.flt.expEt,ep=S.flt.expPag;
+  const allE=[...m.exps].sort((a,b)=>b.ts-a.ts);
+  const list=allE.filter(x=>(!ec||x.cat===ec)&&(!ee||x.etapa===ee)&&(!ep||x.pagou===ep));
+  const fTot=list.reduce((s,x)=>s+x.valor,0);
+  return head('Gastos')+`<button data-a="new" data-v="exp" style="width:100%;margin:8px 0">+ Novo gasto</button>
+  <div class="card"><h2>Por categoria</h2>${CATS.map(k=>`<div class="row"><span>${k}</span><b>${R(m.spent[k])}</b></div>`).join('')}<div class="sm" style="margin-top:8px">Pedágio via Tag: estimado R$ 377,30 (2 × R$ 188,65). Lance o valor real da fatura quando chegar.</div></div>
+  <div class="card"><h2>Registros</h2>
+  <div class="flt">
+    <select data-flt="expCat"><option value="">Categoria (todas)</option>${CATS.map(k=>`<option value="${esc(k)}" ${ec===k?'selected':''}>${esc(k)}</option>`).join('')}</select>
+    <select data-flt="expEt"><option value="">Etapa (todas)</option>${ETAPAS.map(e=>`<option value="${esc(e[0])}" ${ee===e[0]?'selected':''}>${esc(e[0])}</option>`).join('')}</select>
+    <select data-flt="expPag"><option value="">Pagou (todos)</option>${S.cfg.names.map(n=>`<option value="${esc(n)}" ${ep===n?'selected':''}>${esc(n)}</option>`).join('')}</select>
+  </div>
+  ${(ec||ee||ep)?`<div class="sm" style="margin-bottom:6px">Filtro: ${list.length} gasto(s) • ${R(fTot)}</div>`:''}
+  ${list.length?list.map(x=>`<div class="item"><div class="row"><b>${esc(x.cat)}${x.desc?' • '+esc(x.desc):''}${splitTag(x,S.cfg.names)}</b>${delBtn(x.id)}</div><div class="sm">${fmtDt(x.ts)?fmtDt(x.ts)+' • ':''}${R(x.valor)} • ${esc(x.etapa)} • ${esc(x.pagou)} (${esc(x.pag)})${x.obs?' • '+esc(x.obs):''}</div></div>`).join(''):'<div class="sm">Nenhum gasto encontrado.</div>'}</div>`;
+}
+function computeSettlement(m){
+  const n=S.cfg.names;
+  const bal=n.map(x=>({n:x,paid:m.paidShared[x]||0,owed:m.owed[x]||0,s:(m.paidShared[x]||0)-(m.owed[x]||0)}));
+  const cr=bal.filter(b=>b.s>0.005).map(b=>({...b})),dr=bal.filter(b=>b.s<-0.005).map(b=>({n:b.n,s:-b.s})),pay=[];
+  dr.forEach(d=>{cr.forEach(c=>{const v=Math.min(d.s,c.s);if(v>0.005){pay.push({from:d.n,to:c.n,val:v});d.s-=v;c.s-=v}})});
+  return{bal,pay};
+}
+function accTab(m){
+  const {bal,pay}=computeSettlement(m);
+  const pg={};PAGS.forEach(p=>pg[p]=0);m.fuel.forEach(f=>pg[f.pag]=(pg[f.pag]||0)+f.litros*f.preco);m.exps.forEach(x=>pg[x.pag]=(pg[x.pag]||0)+x.valor);m.mnt.forEach(x=>{const v=(+x.pecas||0)+(+x.mo||0);if(v&&x.pag)pg[x.pag]=(pg[x.pag]||0)+v});
+  return head('Acerto de contas')+`<div class="card"><div class="row"><span>Total geral da viagem</span><b>${R(m.total)}</b></div><div class="row"><span>Total no rateio</span><b>${R(m.totalShared)}</b></div>${m.totalIndiv?`<div class="row sm"><span>Gastos individuais (fora do acerto)</span><span>${R(m.totalIndiv)}</span></div>`:''}</div>
+  <div class="card"><h2>Resumo por viajante</h2>${bal.map(b=>`<div class="item"><div class="row"><b>${esc(b.n)}</b><b class="${b.s>0.005?'ok':b.s<-0.005?'bad':''}">${b.s>0.005?'recebe ':b.s<-0.005?'paga ':'quitado '}${Math.abs(b.s)>0.005?R(Math.abs(b.s)):''}</b></div><div class="sm">Pagou no rateio: ${R(b.paid)} • Sua parte: ${R(b.owed)}</div></div>`).join('')}</div>
+  <div class="card"><h2>Para acertar</h2>${pay.length?pay.map(p=>`<div class="item">${esc(p.from)} paga <b>${R(p.val)}</b> para ${esc(p.to)}</div>`).join(''):'<div class="sm">Nada a acertar por enquanto.</div>'}</div>
+  <div style="margin:10px 0"><button class="sec" data-a="waAcc" style="width:100%">📋 Copiar acerto p/ WhatsApp</button></div>
+  <div class="card"><h2>Como pagamos (geral)</h2>${PAGS.map(p=>`<div class="row"><span>${p}</span><b>${R(pg[p]||0)}</b></div>`).join('')}</div>`;
+}
+function render(force){
+  const a=document.activeElement;
+  if(!force&&a&&a.closest&&a.closest('#app')&&/INPUT|SELECT/.test(a.tagName)){S.dirty=true;return}
+  S.dirty=false;const m=calc();
+  $('#nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('');
+  $('#app').innerHTML={home,km:kmTab,fuel:fuelTab,exp:expTab,mnt:mntTab,gra:graTab,acc:accTab}[S.tab](m);
+}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(S.dirty&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#app')&&/INPUT|SELECT/.test(document.activeElement.tagName)))render()},150));
+
+function openForm(kind,item){
+  const c=S.cfg,m=calc(),odo=m.cur||'',dayIni=m.curDay||'';
+  const pessoa={k:'pagou',l:'Quem pagou',t:'sel',o:c.names,v:c.names[0]},pag={k:'pag',l:'Pagamento',t:'sel',o:PAGS,v:'Pix'},et={k:'etapa',l:'Etapa',t:'sel',o:ETAPAS.map(e=>e[0]),v:S.lastEtapa||ETAPAS[0][0]};
+  const dt={k:'dt',l:'Data e hora',t:'dt',v:toLocalInput(item?item.ts:Date.now())};
+  const first=!item&&m.fuel.length===0,OBS={k:'obs',l:'Observações (opcional)',t:'txt'};
+  const defDiv=kind!=='maint';
+  const initDiv=item?(item.dividir!==false):defDiv;
+  const initParts=item?itemParts(item,c.names):(defDiv?[...c.names]:[]);
+  const splitField={k:'split',l:'Rateio no acerto',t:'split',div:initDiv,parts:initParts};
+  const F={
+    fuel:{title:first?'Abastecimento de saída (marco zero)':'Abastecimento',f:[dt,et,{k:'local',l:'Cidade / posto',t:'txt'},{k:'comb',l:'Combustível',t:'sel',o:['Gasolina Comum','Gasolina Aditivada','Gasolina Podium','Etanol','Misto'],v:'Gasolina Comum'},{k:'odo',l:'Odômetro (km)',t:'num',v:first?(+c.km0||''):odo},{k:'litros',l:'Litros',t:'num'},{k:'preco',l:'Preço por litro (R$)',t:'num'},{k:'total',l:'Valor total (R$) — auto-calculado',t:'num',v:item?(+(item.litros*item.preco).toFixed(2)):''},{k:'cheio',l:'Encheu o tanque?',t:'chk',v:true},pessoa,pag,splitField,OBS]},
+    day:{title:'Fechar o dia',f:[dt,et,{k:'motorista',l:'Motorista',t:'sel',o:c.names,v:c.names[0]},{k:'ini',l:'Km inicial',t:'num',v:dayIni},{k:'fim',l:'Km final',t:'num'},{k:'horas',l:'Horas de direção (opcional)',t:'num'},OBS]},
+    exp:{title:'Novo gasto',f:[dt,et,{k:'cat',l:'Categoria',t:'sel',o:CATS,v:'Alimentação'},{k:'desc',l:'Descrição (opcional)',t:'txt'},{k:'valor',l:'Valor (R$)',t:'num'},pessoa,pag,splitField,OBS]},
+    maint:{title:'Item de manutenção',f:[dt,{k:'desc',l:'Item / serviço',t:'txt'},{k:'momento',l:'Momento',t:'sel',o:['Pré-viagem','Na estrada','Pós-viagem'],v:'Pré-viagem'},{k:'pecas',l:'Peças (R$)',t:'num'},{k:'mo',l:'Mão de obra (R$)',t:'num'},{k:'prox',l:'Próxima troca (km)',t:'num'},{k:'status',l:'Status',t:'sel',o:['Pendente','Feito'],v:'Pendente'},pessoa,pag,splitField,OBS]}
+  }[kind];
+  FORM={kind,def:F};
+  fuelEd=item&&kind==='fuel'?['litros','preco']:[];
+  if(item){F.f.forEach(f=>{if(f.k!=='dt'&&f.k!=='total'&&f.k!=='split'&&item[f.k]!==undefined)f.v=item[f.k]});FORM.id=item.id;FORM.ts=item.ts}
+  const renderField=f=>{
+    if(f.t==='sel')return `<label>${f.l}</label><select id="f_${f.k}">${f.o.map(o=>`<option ${o===f.v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+    if(f.t==='chk')return `<div class="chk"><input type="checkbox" id="f_${f.k}" ${f.v?'checked':''}><span>${f.l}</span></div>`;
+    if(f.t==='dt')return `<label>${f.l}</label><input type="datetime-local" id="f_${f.k}" value="${esc(f.v)}">`;
+    if(f.t==='split')return `<div class="chk"><input type="checkbox" id="f_dividir" ${f.div?'checked':''}><span>Dividir no acerto entre os viajantes</span></div><div id="f_parts_wrap" class="parts" style="${f.div?'':'display:none'}">${c.names.map((n,i)=>`<label><input type="checkbox" class="f_part" value="${esc(n)}" ${(!f.div||f.parts.includes(n))?'checked':''}>${esc(n)}</label>`).join('')}</div>`;
+    return `<label>${f.l}</label><input id="f_${f.k}" ${f.t==='num'?'inputmode="decimal"':''} value="${esc(f.v==null?'':f.v)}">`;
+  };
+  $('#sheet').innerHTML=`<div class="pane"><div class="row"><h1>${F.title}</h1><button class="x" data-a="close">Fechar</button></div>${F.f.map(renderField).join('')}${kind==='fuel'?'<div class="sm" style="margin-top:6px">Dica: preencha quaisquer 2 campos entre Litros, Preço/L e Total que o 3º calcula sozinho.</div>':''}<div style="margin-top:16px"><button data-a="save" style="width:100%">Salvar</button></div></div>`;
+  $('#sheet').classList.add('on');
+}
+function closeSheet(){$('#sheet').classList.remove('on');$('#sheet').innerHTML='';FORM=null;fuelEd=[]}
+
+// Cálculo automático na bomba (Litros <-> Preço/L <-> Total) e toggle do rateio
+document.addEventListener('input',ev=>{
+  if(!FORM||FORM.kind!=='fuel')return;
+  const id=ev.target.id;
+  if(!['f_litros','f_preco','f_total'].includes(id))return;
+  const k=id.slice(2);
+  fuelEd=fuelEd.filter(x=>x!==k);fuelEd.push(k);if(fuelEd.length>2)fuelEd.shift();
+  const L=num($('#f_litros').value),P=num($('#f_preco').value),T=num($('#f_total').value);
+  if(fuelEd.length===2){
+    const has=x=>fuelEd.includes(x);
+    if(has('litros')&&has('preco')&&L>0&&P>0)$('#f_total').value=(L*P).toFixed(2);
+    else if(has('total')&&has('preco')&&T>0&&P>0)$('#f_litros').value=(T/P).toFixed(2);
+    else if(has('total')&&has('litros')&&T>0&&L>0)$('#f_preco').value=Number((T/L).toFixed(3));
+  }
+});
+document.addEventListener('change',ev=>{
+  if(ev.target.id==='f_dividir'){
+    const w=$('#f_parts_wrap');if(w)w.style.display=ev.target.checked?'flex':'none';
+  }else if(ev.target.dataset&&ev.target.dataset.flt){
+    S.flt[ev.target.dataset.flt]=ev.target.value;ev.target.blur();render(true);
+  }else if(ev.target.id==='impFile'){
+    const file=ev.target.files&&ev.target.files[0];ev.target.value='';
+    if(file)importJsonFile(file);
+  }
+});
+
+function saveForm(){
+  if(!FORM)return;const o={t:FORM.kind};
+  for(const f of FORM.def.f){
+    if(f.k==='total')continue;
+    if(f.k==='dt'){o.ts=fromLocalInput($('#f_dt').value);continue}
+    if(f.k==='split'){
+      const div=$('#f_dividir').checked;
+      const parts=div?[...document.querySelectorAll('.f_part:checked')].map(el=>el.value):[];
+      o.dividir=div&&parts.length>0;
+      o.part=o.dividir?parts:[];
+      continue;
+    }
+    const el=document.getElementById('f_'+f.k);
+    o[f.k]=f.t==='chk'?el.checked:f.t==='num'?num(el.value):el.value.trim();
+  }
+  const bad=(...k)=>k.some(x=>!(o[x]>0));
+  if(o.t==='fuel'){if(bad('odo','litros','preco'))return toast('Preencha odômetro e ao menos 2 campos de valor (litros, preço ou total).');o.local=o.local||'';if(!FORM.id&&!S.items.some(x=>x.t==='fuel'))o.cheio=true}
+  if(o.t==='day'){if(bad('ini','fim'))return toast('Preencha km inicial e final.');if(o.fim<o.ini)return toast('O km final não pode ser menor que o inicial.');if(isNaN(o.horas))o.horas=0}
+  if(o.t==='exp'&&bad('valor'))return toast('Informe o valor.');
+  if(o.t==='maint'){if(!o.desc)return toast('Descreva o item.');['pecas','mo','prox'].forEach(k=>{if(isNaN(o[k]))o[k]=0})}
+  S.lastEtapa=o.etapa||S.lastEtapa;
+  if(FORM.id)put(o,false,FORM.id);else put(o);
+}
+
+// Copiar texto, WhatsApp, CSV e Backup JSON
+async function copyText(txt,msg){
+  try{await navigator.clipboard.writeText(txt);toast(msg)}
+  catch(e){
+    const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast(msg);
+  }
+}
+function waHome(){
+  const m=calc(),c=S.cfg,g=m.by('Gasolina'),e=m.by('Etanol'),rem=Math.max(m.plan-m.kmDone,0),saldo=m.bt-m.total;
+  const lines=[
+    '🚗 *Viagem SBC ⇄ Teresina — Resumo*',
+    `🛣️ Percurso: ${K(m.kmDone)} de ${K(m.plan)} (faltam ${K(rem)})`,
+    m.cur?`📟 Odômetro atual: ${K(m.cur)}`:'',
+    `💰 Gasto total: ${R(m.total)} de ${R(m.bt)} (${saldo>=0?'saldo '+R(saldo):'acima '+R(-saldo)})`,
+    ...BCATS.filter(k=>m.spent[k]>0).map(k=>`  • ${k}: ${R(m.spent[k])}`),
+    (g.kml||e.kml)?`⛽ Consumo real: ${g.kml?'Gasolina '+nf(g.kml,1)+' km/l ('+R(g.ckm)+'/km)':''}${g.kml&&e.kml?' | ':''}${e.kml?'Etanol '+nf(e.kml,1)+' km/l ('+R(e.ckm)+'/km)':''}`:''
+  ].filter(Boolean);
+  copyText(lines.join('\n'),'Resumo copiado p/ WhatsApp ✓');
+}
+function waAcc(){
+  const m=calc(),{bal,pay}=computeSettlement(m);
+  const lines=[
+    '🤝 *Viagem SBC ⇄ Teresina — Acerto de Contas*',
+    `💰 Total geral: ${R(m.total)} | No rateio: ${R(m.totalShared)}`,
+    '',
+    '*Resumo por pessoa:*',
+    ...bal.map(b=>`• ${b.n}: pagou ${R(b.paid)} | parte ${R(b.owed)} → ${b.s>0.005?'recebe '+R(b.s):b.s<-0.005?'paga '+R(-b.s):'quitado'}`),
+    '',
+    '*Transferências:*',
+    ...(pay.length?pay.map(p=>`➡️ ${p.from} paga *${R(p.val)}* para ${p.to}`):['Tudo quitado!'])
+  ];
+  copyText(lines.join('\n'),'Acerto copiado p/ WhatsApp ✓');
+}
+function downloadFile(name,content,mime){
+  const blob=new Blob([content],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportCsv(){
+  const q=v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`;
+  const dec=v=>v===''||v==null?'':String(v).replace('.',',');
+  const hdr=['Data/Hora','Tipo','Etapa','Categoria/Combustível','Descrição/Local','Km Inicial/Odômetro','Km Final','Km Rodados','Litros','Preço/L','Valor Total','Quem Pagou/Motorista','Pagamento','Rateio','Status','Observações'];
+  const rows=[...S.items].sort((a,b)=>(a.ts||0)-(b.ts||0)).map(x=>{
+    const p=x.t==='day'?'':itemParts(x,S.cfg.names).join(', ')||'Individual';
+    if(x.t==='fuel')return [fmtDt(x.ts),'Abastecimento',x.etapa,x.comb,x.local,x.odo,'','',dec(x.litros),dec(x.preco),dec((x.litros*x.preco).toFixed(2)),x.pagou,x.pag,p,x.cheio?'Tanque cheio':'Parcial',x.obs];
+    if(x.t==='day')return [fmtDt(x.ts),'Km Dia',x.etapa,'','',x.ini,x.fim,Math.max(x.fim-x.ini,0),'','','',x.motorista,'','','',x.obs];
+    if(x.t==='exp')return [fmtDt(x.ts),'Gasto',x.etapa,x.cat,x.desc,'','','','','',dec(x.valor),x.pagou,x.pag,p,'',x.obs];
+    const mv=(+x.pecas||0)+(+x.mo||0);
+    return [fmtDt(x.ts),'Manutenção',x.momento,'Manutenção',x.desc,x.prox||'','','','','',dec(mv),x.pagou,x.pag,mv?p:'',x.status,x.obs];
+  });
+  const csv='\uFEFF'+[hdr,...rows].map(r=>r.map(q).join(';')).join('\r\n');
+  downloadFile(`viagem-teresina-${new Date().toISOString().slice(0,10)}.csv`,csv,'text/csv;charset=utf-8');
+  toast('Planilha CSV exportada ✓');
+}
+function exportJson(){
+  const payload=JSON.stringify({exportedAt:new Date().toISOString(),tripCode:S.tripCode,cfg:S.cfg,items:S.items},null,2);
+  downloadFile(`backup-viagem-${new Date().toISOString().slice(0,10)}.json`,payload,'application/json');
+  toast('Backup JSON salvo ✓');
+}
+async function importJsonFile(file){
+  try{
+    const data=JSON.parse(await file.text());
+    if(!data||!Array.isArray(data.items))return toast('Arquivo de backup inválido.');
+    if(data.cfg){
+      const c=mergeCfg(data.cfg);
+      S.cfg=c;saveLocal();
+      if(db){const p=setDoc(cfgDoc(),c).catch(()=>{});if(navigator.onLine&&S.mode!=='offline')await Promise.race([p,new Promise(r=>setTimeout(r,1500))])}
+    }
+    for(const item of data.items){
+      const {id,...rest}=item;
+      await put(rest,true,id);
+    }
+    render();toast(`Backup restaurado (${data.items.length} registros) ✓`);
+  }catch(e){toast('Erro ao ler o arquivo JSON.')}
+}
+function copyShareLink(){
+  const u=new URL(location.href);
+  if(S.tripCode)u.searchParams.set('viagem',S.tripCode);else u.searchParams.delete('viagem');
+  copyText(u.toString(),'Link copiado ✓');
+}
+
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='tab'){S.tab=b.dataset.v;S.arm=null;render();window.scrollTo(0,0)}
+  else if(a==='theme')cycleTheme();
+  else if(a==='new')openForm(b.dataset.v);
+  else if(a==='close')closeSheet();
+  else if(a==='save')saveForm();
+  else if(a==='cfg')saveCfg();
+  else if(a==='copyLink')copyShareLink();
+  else if(a==='waHome')waHome();
+  else if(a==='waAcc')waAcc();
+  else if(a==='csv')exportCsv();
+  else if(a==='expJson')exportJson();
+  else if(a==='impJson')$('#impFile').click();
+  else if(a==='edit'){const x=S.items.find(i=>i.id===b.dataset.id);if(x)openForm(x.t,x)}
+  else if(a==='seed')seed();
+  else if(a==='tgl')tgl(b.dataset.id);
+  else if(a==='del'){const id=b.dataset.id;if(S.arm===id){S.arm=null;await del(id)}else{S.arm=id;render()}}
+});
+init();
+</script></body></html>
