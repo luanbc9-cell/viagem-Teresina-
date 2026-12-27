@@ -1,4 +1,4 @@
-const CACHE = 'viagem-pi-v2';
+const CACHE = 'viagem-pi-v3';
 const PRECACHE = [
   './',
   './index.html',

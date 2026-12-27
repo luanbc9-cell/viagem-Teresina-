@@ -312,19 +312,21 @@ function kmTab(m){
   const allDays=[...m.days].sort((a,b)=>b.ts-a.ts);
   const list=mot?allDays.filter(d=>d.motorista===mot):allDays;
   const fKm=list.reduce((s,d)=>s+m.dk(d),0);
+  const tH=m.days.reduce((s,d)=>s+(+d.horas||0),0),tK=m.days.reduce((s,d)=>s+m.dk(d),0);
   return head('Km por dia')+`<button data-a="new" data-v="day" style="width:100%;margin:8px 0">+ Fechar o dia</button>
+  <div class="card"><div class="g2"><div><div class="big">${tH?nf(tK/tH):'—'}</div><div class="sm">km/h velocidade média geral</div></div><div><div class="big">${nf(tH,1)} h</div><div class="sm">horas de direção • ${K(tK)}</div></div></div><div class="sm" style="margin-top:8px">A velocidade média de cada dia aparece no registro, calculada dos km rodados ÷ horas de direção.</div></div>
   <div class="card"><h2>Etapas</h2>${ETAPAS.map(([n,meta])=>{const r=m.days.filter(d=>d.etapa===n).reduce((s,d)=>s+m.dk(d),0);return `<div class="row"><span>${n}</span><span class="sm">${K(r)} / ${K(meta)}</span></div>${bar(meta?r/meta:(r?1:0))}`}).join('')}</div>
   <div class="card"><h2>Quem dirigiu</h2>${S.cfg.names.map(n=>`<div class="row"><span>${esc(n)}</span><b>${K(m.drv[n]||0)} <span class="sm">${m.kmDone?nf((m.drv[n]||0)/m.kmDone*100)+'%':'0%'}</span></b></div>`).join('')}</div>
   <div class="card"><h2>Registros</h2>
   <div class="flt"><select data-flt="kmMot"><option value="">Todos os motoristas</option>${S.cfg.names.map(n=>`<option value="${esc(n)}" ${mot===n?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
   ${mot?`<div class="sm" style="margin-bottom:6px">Filtro: ${list.length} registro(s) • ${K(fKm)}</div>`:''}
-  ${list.length?list.map(d=>`<div class="item"><div class="row"><b>${esc(d.etapa)} • ${esc(d.motorista)}</b>${delBtn(d.id)}</div><div class="sm">${fmtDt(d.ts)?fmtDt(d.ts)+' • ':''}${nf(d.ini)} → ${nf(d.fim)} km (${K(m.dk(d))})${d.horas?' • '+nf(d.horas,1)+' h • '+nf(m.dk(d)/d.horas)+' km/h':''}${d.obs?' • '+esc(d.obs):''}</div></div>`).join(''):'<div class="sm">Nenhum dia registrado.</div>'}</div>`;
+  ${list.length?list.map(d=>`<div class="item"><div class="row"><b>${esc(d.etapa)} • ${esc(d.motorista)}</b>${delBtn(d.id)}</div><div class="sm">${fmtDt(d.ts)?fmtDt(d.ts)+' • ':''}${nf(d.ini)} → ${nf(d.fim)} km (${K(m.dk(d))})${d.horas?' • '+nf(d.horas,1)+' h • média '+nf(m.dk(d)/d.horas)+' km/h':''}${d.obs?' • '+esc(d.obs):''}</div></div>`).join(''):'<div class="sm">Nenhum dia registrado.</div>'}</div>`;
 }
 function fuelTab(m){
   const fc=S.flt.fuelComb,fp=S.flt.fuelPag;
   const allF=[...m.fuel].sort((a,b)=>b.ts-a.ts),a=m.all;
   const list=allF.filter(f=>(!fc||combGroup(f.comb)===fc)&&(!fp||f.pagou===fp));
-  const fTot=list.reduce((s,f)=>s+f.litros*f.preco,0),fLit=list.reduce((s,f)=>s+f.litros,0);
+  const fTot=list.reduce((s,f)=>s+f.litros*f.preco,0),fLit=list.reduce((s,f)=>s+f.litros,0);const asc=[...m.fuel].sort((a,b)=>a.odo-b.odo||a.ts-b.ts);const kmlOf={};asc.forEach((f,i)=>{if(i>0&&f.litros>0&&f.odo>asc[i-1].odo)kmlOf[f.id]=(f.odo-asc[i-1].odo)/f.litros});
   return head('Combustível')+`<button data-a="new" data-v="fuel" style="width:100%;margin:8px 0">+ Abastecer</button>
   <div class="card"><div class="g2"><div><div class="big">${a.kml?nf(a.kml,1):'—'}</div><div class="sm">km/l médio real</div></div><div><div class="big">${R(m.spent['Combustível'])}</div><div class="sm">gasto em combustível</div></div></div><div class="sm" style="margin-top:8px">${a.n} ciclo(s) entre tanques cheios. O consumo é atribuído ao combustível efetivamente queimado no trecho.</div></div>${fuelTable(m)}
   <div class="card"><h2>Registros</h2>
@@ -333,7 +335,7 @@ function fuelTab(m){
     <select data-flt="fuelPag"><option value="">Quem pagou (todos)</option>${S.cfg.names.map(n=>`<option value="${esc(n)}" ${fp===n?'selected':''}>${esc(n)}</option>`).join('')}</select>
   </div>
   ${(fc||fp)?`<div class="sm" style="margin-bottom:6px">Filtro: ${list.length} parada(s) • ${nf(fLit,1)} L • ${R(fTot)}</div>`:''}
-  ${list.length?list.map(f=>`<div class="item"><div class="row"><b>${esc(f.local||f.etapa)} • ${esc(f.comb)}${splitTag(f,S.cfg.names)}</b>${delBtn(f.id)}</div><div class="sm">${fmtDt(f.ts)?fmtDt(f.ts)+' • ':''}${nf(f.litros,1)} L × ${R(f.preco)} = ${R(f.litros*f.preco)} • odôm. ${nf(f.odo)} • ${f.cheio?'tanque cheio':'parcial'} • ${esc(f.pagou)} (${esc(f.pag)})${f.obs?' • '+esc(f.obs):''}</div></div>`).join(''):'<div class="sm">O primeiro registro é o tanque cheio da saída (marco zero).</div>'}</div>`;
+  ${list.length?list.map(f=>`<div class="item"><div class="row"><b>${esc(f.local||f.etapa)} • ${esc(f.comb)}${splitTag(f,S.cfg.names)}</b>${delBtn(f.id)}</div><div class="sm">${fmtDt(f.ts)?fmtDt(f.ts)+' • ':''}${nf(f.litros,1)} L • ${R(f.litros*f.preco)} (${R(f.preco)}/L)${kmlOf[f.id]?' • '+nf(kmlOf[f.id],1)+' km/l neste trecho':''} • odôm. ${nf(f.odo)} • ${f.cheio?'tanque cheio':'parcial'} • ${esc(f.pagou)} (${esc(f.pag)})${f.obs?' • '+esc(f.obs):''}</div></div>`).join(''):'<div class="sm">O primeiro registro é o tanque cheio da saída (marco zero).</div>'}</div>`;
 }
 function fuelTable(m){
   const rows=['Gasolina','Etanol','Misto'].map(k=>{const fs=m.fuel.filter(f=>combGroup(f.comb)===k),b=m.by(k);return `<tr><td>${k}</td><td>${nf(fs.reduce((s,f)=>s+f.litros,0),1)} L</td><td>${R(fs.reduce((s,f)=>s+f.litros*f.preco,0))}</td><td>${b.n}</td><td>${b.kml?nf(b.kml,1):'—'}</td><td>${b.ckm?R(b.ckm):'—'}</td></tr>`}).join('');
@@ -414,13 +416,13 @@ function openForm(kind,item){
   const initParts=item?itemParts(item,c.names):(defDiv?[...c.names]:[]);
   const splitField={k:'split',l:'Rateio no acerto',t:'split',div:initDiv,parts:initParts};
   const F={
-    fuel:{title:first?'Abastecimento de saída (marco zero)':'Abastecimento',f:[dt,et,{k:'local',l:'Cidade / posto',t:'txt'},{k:'comb',l:'Combustível',t:'sel',o:['Gasolina Comum','Gasolina Aditivada','Gasolina Podium','Etanol','Misto'],v:'Gasolina Comum'},{k:'odo',l:'Odômetro (km)',t:'num',v:first?(+c.km0||''):odo},{k:'litros',l:'Litros',t:'num'},{k:'preco',l:'Preço por litro (R$)',t:'num'},{k:'total',l:'Valor total (R$) — auto-calculado',t:'num',v:item?(+(item.litros*item.preco).toFixed(2)):''},{k:'cheio',l:'Encheu o tanque?',t:'chk',v:true},pessoa,pag,splitField,OBS]},
+    fuel:{title:first?'Abastecimento de saída (marco zero)':'Abastecimento',f:[dt,et,{k:'local',l:'Cidade / posto',t:'txt'},{k:'comb',l:'Combustível',t:'sel',o:['Gasolina Comum','Gasolina Aditivada','Gasolina Podium','Etanol','Misto'],v:'Gasolina Comum'},{k:'odo',l:'Odômetro (km)',t:'num',v:first?(+c.km0||''):odo},{k:'litros',l:'Litros',t:'num'},{k:'total',l:'Valor pago (R$)',t:'num',v:item?(+(item.litros*item.preco).toFixed(2)):''},{k:'cheio',l:'Encheu o tanque?',t:'chk',v:true},pessoa,pag,splitField,OBS]},
     day:{title:'Fechar o dia',f:[dt,et,{k:'motorista',l:'Motorista',t:'sel',o:c.names,v:c.names[0]},{k:'ini',l:'Km inicial',t:'num',v:dayIni},{k:'fim',l:'Km final',t:'num'},{k:'horas',l:'Horas de direção (opcional)',t:'num'},OBS]},
     exp:{title:'Novo gasto',f:[dt,et,{k:'cat',l:'Categoria',t:'sel',o:CATS,v:'Alimentação'},{k:'desc',l:'Descrição (opcional)',t:'txt'},{k:'valor',l:'Valor (R$)',t:'num'},pessoa,pag,splitField,OBS]},
     maint:{title:'Item de manutenção',f:[dt,{k:'desc',l:'Item / serviço',t:'txt'},{k:'momento',l:'Momento',t:'sel',o:['Pré-viagem','Na estrada','Pós-viagem'],v:'Pré-viagem'},{k:'pecas',l:'Peças (R$)',t:'num'},{k:'mo',l:'Mão de obra (R$)',t:'num'},{k:'prox',l:'Próxima troca (km)',t:'num'},{k:'status',l:'Status',t:'sel',o:['Pendente','Feito'],v:'Pendente'},pessoa,pag,splitField,OBS]}
   }[kind];
   FORM={kind,def:F};
-  fuelEd=item&&kind==='fuel'?['litros','preco']:[];
+  fuelEd=[];
   if(item){F.f.forEach(f=>{if(f.k!=='dt'&&f.k!=='total'&&f.k!=='split'&&item[f.k]!==undefined)f.v=item[f.k]});FORM.id=item.id;FORM.ts=item.ts}
   const renderField=f=>{
     if(f.t==='sel')return `<label>${f.l}</label><select id="f_${f.k}">${f.o.map(o=>`<option ${o===f.v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
@@ -429,7 +431,7 @@ function openForm(kind,item){
     if(f.t==='split')return `<div class="chk"><input type="checkbox" id="f_dividir" ${f.div?'checked':''}><span>Dividir no acerto entre os viajantes</span></div><div id="f_parts_wrap" class="parts" style="${f.div?'':'display:none'}">${c.names.map((n,i)=>`<label><input type="checkbox" class="f_part" value="${esc(n)}" ${(!f.div||f.parts.includes(n))?'checked':''}>${esc(n)}</label>`).join('')}</div>`;
     return `<label>${f.l}</label><input id="f_${f.k}" ${f.t==='num'?'inputmode="decimal"':''} value="${esc(f.v==null?'':f.v)}">`;
   };
-  $('#sheet').innerHTML=`<div class="pane"><div class="row"><h1>${F.title}</h1><button class="x" data-a="close">Fechar</button></div>${F.f.map(renderField).join('')}${kind==='fuel'?'<div class="sm" style="margin-top:6px">Dica: preencha quaisquer 2 campos entre Litros, Preço/L e Total que o 3º calcula sozinho.</div>':''}<div style="margin-top:16px"><button data-a="save" style="width:100%">Salvar</button></div></div>`;
+  $('#sheet').innerHTML=`<div class="pane"><div class="row"><h1>${F.title}</h1><button class="x" data-a="close">Fechar</button></div>${F.f.map(renderField).join('')}${kind==='fuel'?'<div class="sm" style="margin-top:6px">Preencha os litros e o valor pago: o preço por litro é calculado automaticamente. <span id="fuelPrev"></span></div>':''}<div style="margin-top:16px"><button data-a="save" style="width:100%">Salvar</button></div></div>`;
   $('#sheet').classList.add('on');
 }
 function closeSheet(){$('#sheet').classList.remove('on');$('#sheet').innerHTML='';FORM=null;fuelEd=[]}
@@ -438,16 +440,9 @@ function closeSheet(){$('#sheet').classList.remove('on');$('#sheet').innerHTML='
 document.addEventListener('input',ev=>{
   if(!FORM||FORM.kind!=='fuel')return;
   const id=ev.target.id;
-  if(!['f_litros','f_preco','f_total'].includes(id))return;
-  const k=id.slice(2);
-  fuelEd=fuelEd.filter(x=>x!==k);fuelEd.push(k);if(fuelEd.length>2)fuelEd.shift();
-  const L=num($('#f_litros').value),P=num($('#f_preco').value),T=num($('#f_total').value);
-  if(fuelEd.length===2){
-    const has=x=>fuelEd.includes(x);
-    if(has('litros')&&has('preco')&&L>0&&P>0)$('#f_total').value=(L*P).toFixed(2);
-    else if(has('total')&&has('preco')&&T>0&&P>0)$('#f_litros').value=(T/P).toFixed(2);
-    else if(has('total')&&has('litros')&&T>0&&L>0)$('#f_preco').value=Number((T/L).toFixed(3));
-  }
+  if(!['f_litros','f_total'].includes(id))return;
+  const L=num($('#f_litros').value),T=num($('#f_total').value);
+  const pv=$('#fuelPrev');if(pv)pv.textContent=(L>0&&T>0)?(' Preço calculado: R$ '+(T/L).toFixed(3).replace('.',',')+'/L.'):'';
 });
 document.addEventListener('change',ev=>{
   if(ev.target.id==='f_dividir'){
@@ -476,7 +471,7 @@ function saveForm(){
     o[f.k]=f.t==='chk'?el.checked:f.t==='num'?num(el.value):el.value.trim();
   }
   const bad=(...k)=>k.some(x=>!(o[x]>0));
-  if(o.t==='fuel'){if(bad('odo','litros','preco'))return toast('Preencha odômetro e ao menos 2 campos de valor (litros, preço ou total).');o.local=o.local||'';if(!FORM.id&&!S.items.some(x=>x.t==='fuel'))o.cheio=true}
+  if(o.t==='fuel'){if(bad('odo','litros','total'))return toast('Preencha odômetro, litros e valor pago.');o.preco=o.litros>0?+(o.total/o.litros).toFixed(4):0;o.local=o.local||'';if(!FORM.id&&!S.items.some(x=>x.t==='fuel'))o.cheio=true}
   if(o.t==='day'){if(bad('ini','fim'))return toast('Preencha km inicial e final.');if(o.fim<o.ini)return toast('O km final não pode ser menor que o inicial.');if(isNaN(o.horas))o.horas=0}
   if(o.t==='exp'&&bad('valor'))return toast('Informe o valor.');
   if(o.t==='maint'){if(!o.desc)return toast('Descreva o item.');['pecas','mo','prox'].forEach(k=>{if(isNaN(o[k]))o[k]=0})}
