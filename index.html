@@ -458,7 +458,7 @@ document.addEventListener('change',ev=>{
 function saveForm(){
   if(!FORM)return;const o={t:FORM.kind};
   for(const f of FORM.def.f){
-    if(f.k==='total')continue;
+    if(f.k==='total'){o.total=num(document.getElementById('f_total').value);continue}
     if(f.k==='dt'){o.ts=fromLocalInput($('#f_dt').value);continue}
     if(f.k==='split'){
       const div=$('#f_dividir').checked;
